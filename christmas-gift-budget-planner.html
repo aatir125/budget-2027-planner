@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Christmas Gift Budget Planner — Plan &amp; Track Holiday Spending</title>
+<meta name="description" content="Free Christmas and holiday gift budget planner: set a total budget, split it fairly between people with per-person weights, and track planned vs. spent so you stay on budget.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site">
+  <a href="index.html">Budget 2027 Planner</a>
+  <span>Free money-planning tools for 2027 — no sign-up needed</span>
+</header>
+<main>
+  <p class="back"><a href="index.html">&larr; All tools</a></p>
+  <h1>Christmas Gift Budget Planner</h1>
+  <p class="lead">Set one total gift budget, split it fairly between everyone on your list, and track what you have actually spent — so December has no surprises.</p>
+  <div class="card">
+    <label for="total">Total gift budget $</label>
+    <input type="number" id="total" min="0" step="1" value="300" inputmode="decimal">
+    <label>People on your list</label>
+    <p class="hint">Weight sets each person's share: weight 2 gets twice as much as weight 1. Update "spent" as you buy gifts.</p>
+    <div id="person-list"></div>
+    <button class="secondary" id="add-person-btn" type="button">+ Add person</button>
+    <button id="calc-btn" type="button">Calculate my gift budget</button>
+  </div>
+  <div class="result" id="result">
+    <p>Total spent so far: <strong id="r-spent"></strong> &nbsp;•&nbsp; Budget remaining: <span class="big" id="r-remaining"></span></p>
+    <table>
+      <tr><th>Person</th><th class="num">Budget</th><th class="num">Spent</th><th class="num">Left</th></tr>
+      <tbody id="r-table"></tbody>
+    </table>
+    <p id="r-note"></p>
+  </div>
+  <h2>How it works</h2>
+  <p>Each person's budget is their share of the total, based on weight:</p>
+  <p><strong>Person's budget = total budget × person's weight ÷ sum of all weights.</strong></p>
+  <p>Then, for each person: <strong>left = budget − spent</strong>. The overall remaining budget is the total budget minus everything spent so far. Weights let you spend more on close family (weight 2 or 3) and less on acquaintances (weight 1) without doing the division by hand.</p>
+  <h2>Worked example</h2>
+  <p>Total budget <strong>$300</strong> for three people: Mom (weight 2), Dad (weight 1), and a child (weight 1). The weights add up to 4.</p>
+  <ul>
+    <li>Mom: $300 × 2 ÷ 4 = <strong>$150</strong></li>
+    <li>Dad: $300 × 1 ÷ 4 = <strong>$75</strong></li>
+    <li>Child: $300 × 1 ÷ 4 = <strong>$75</strong></li>
+  </ul>
+  <p>If you then spend $120 on Mom's gift and $80 on Dad's, you have spent $200 and have <strong>$100 left</strong> — $30 left for Mom, $75 for the child, and $5 over on Dad (his budget was $75).</p>
+  <h2>Frequently asked questions</h2>
+  <h3>How do I pick the weights?</h3>
+  <p>Use 1 for most people, 2 for close family, and 3 for a partner or a parent you spend the most on. The exact numbers matter less than the ratios between them.</p>
+  <h3>What if I go over one person's budget?</h3>
+  <p>The table shows a negative "left" for that person. You can either accept it and spend less on someone else, or raise the total budget — the planner shows both numbers so the trade-off is visible.</p>
+  <h3>Should wrapping, cards, and postage count?</h3>
+  <p>That is up to you. Many people add a "Wrapping &amp; postage" person with weight 1 so those costs have their own budget line instead of quietly eating into gift money.</p>
+  <h3>Does this work for other holidays?</h3>
+  <p>Yes — the same split works for birthdays, Eid, Diwali, Hanukkah, or any occasion where one budget covers several people.</p>
+  <h3>Is my list saved anywhere?</h3>
+  <p>No. Everything runs in your browser on this page. Nothing you type is sent to a server or stored.</p>
+  <div class="note">Educational only, not financial advice. This planner does simple arithmetic with the numbers you enter.</div>
+</main>
+<footer>
+  <p><a href="index.html">&larr; Back to Budget 2027 Planner</a> — educational only, not financial advice.</p>
+</footer>
+<script src="tools.js"></script>
+<script>
+var listEl = document.getElementById('person-list');
+function addRow(name, weight, spent) {
+  var row = document.createElement('div');
+  row.className = 'person-row';
+  row.innerHTML = '<input type="text" placeholder="Name" value="' + (name || '') + '" aria-label="Person name">' +
+    '<input type="number" min="0" step="1" placeholder="Weight" value="' + (weight == null ? '' : weight) + '" aria-label="Weight">' +
+    '<input type="number" min="0" step="1" placeholder="Spent $" value="' + (spent == null ? '' : spent) + '" aria-label="Spent">' +
+    '<button type="button" aria-label="Remove person">✕</button>';
+  row.querySelector('button').addEventListener('click', function () { row.remove(); });
+  listEl.appendChild(row);
+}
+addRow('Mom', 2, 0);
+addRow('Dad', 1, 0);
+addRow('Child', 1, 0);
+document.getElementById('add-person-btn').addEventListener('click', function () { addRow('', 1, 0); });
+document.getElementById('calc-btn').addEventListener('click', function () {
+  var total = parseFloat(document.getElementById('total').value) || 0;
+  var people = [];
+  listEl.querySelectorAll('.person-row').forEach(function (row) {
+    var inputs = row.querySelectorAll('input');
+    people.push({
+      name: inputs[0].value.trim() || 'Person',
+      weight: parseFloat(inputs[1].value) || 0,
+      spent: parseFloat(inputs[2].value) || 0
+    });
+  });
+  var r = BudgetTools.giftBudget(total, people);
+  document.getElementById('r-spent').textContent = BudgetTools.money(r.totalSpent);
+  document.getElementById('r-remaining').textContent = BudgetTools.money(r.remaining);
+  var tbody = document.getElementById('r-table');
+  tbody.innerHTML = '';
+  r.people.forEach(function (p) {
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td></td><td class="num"></td><td class="num"></td><td class="num"></td>';
+    tr.children[0].textContent = p.name;
+    tr.children[1].textContent = BudgetTools.money(p.allocation);
+    tr.children[2].textContent = BudgetTools.money(p.spent);
+    tr.children[3].textContent = BudgetTools.money(p.remaining);
+    tbody.appendChild(tr);
+  });
+  document.getElementById('r-note').textContent = r.remaining >= 0
+    ? 'You have ' + BudgetTools.money(r.remaining) + ' of your ' + BudgetTools.money(r.total) + ' budget left.'
+    : 'You are ' + BudgetTools.money(-r.remaining) + ' over your ' + BudgetTools.money(r.total) + ' budget. Check the per-person "Left" column to see where.';
+  document.getElementById('result').classList.add('show');
+});
+</script>
+</body>
+</html>

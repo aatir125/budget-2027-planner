@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monthly Budget Planner — Income Minus Expenses</title>
+<meta name="description" content="Free monthly budget planner: enter your income and itemised expenses, add or edit any line, and see what is left over each month and your savings rate.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site">
+  <a href="index.html">Budget 2027 Planner</a>
+  <span>Free money-planning tools for 2027 — no sign-up needed</span>
+</header>
+<main>
+  <p class="back"><a href="index.html">&larr; All tools</a></p>
+  <h1>Monthly Budget Planner</h1>
+  <p class="lead">Enter your monthly income and every expense. See what is left over — and your savings rate — in one click.</p>
+  <div class="card">
+    <label for="income">Monthly take-home income $</label>
+    <input type="number" id="income" min="0" step="1" value="4000" inputmode="decimal">
+    <label>Monthly expenses</label>
+    <div id="expense-list"></div>
+    <button class="secondary" id="add-expense-btn" type="button">+ Add expense</button>
+    <button id="calc-btn" type="button">Calculate my budget</button>
+  </div>
+  <div class="result" id="result">
+    <p>Total expenses: <strong id="r-total"></strong></p>
+    <p>What's left: <span class="big" id="r-left"></span></p>
+    <p>Savings rate: <strong id="r-rate"></strong> of your income</p>
+    <table id="r-table">
+      <tr><th>Expense</th><th class="num">Amount</th><th class="num">Share of income</th></tr>
+    </table>
+    <p id="r-note"></p>
+  </div>
+  <h2>How it works</h2>
+  <p>The planner uses three formulas:</p>
+  <ul>
+    <li><strong>Total expenses</strong> = the sum of every expense line you enter.</li>
+    <li><strong>What's left</strong> = income − total expenses.</li>
+    <li><strong>Savings rate</strong> = what's left ÷ income × 100.</li>
+  </ul>
+  <p>A positive "what's left" is money you can save or use for extra debt payments. A negative number means spending is higher than income — the table shows which lines take the biggest share so you can see where to start.</p>
+  <h2>Worked example</h2>
+  <p>Income <strong>$4,000</strong> a month, with expenses: rent $1,500, groceries $600, utilities $250, transport $200, subscriptions $50, eating out $200, other $400.</p>
+  <ul>
+    <li>Total expenses: $1,500 + $600 + $250 + $200 + $50 + $200 + $400 = <strong>$3,200</strong></li>
+    <li>What's left: $4,000 − $3,200 = <strong>$800</strong></li>
+    <li>Savings rate: $800 ÷ $4,000 × 100 = <strong>20%</strong></li>
+  </ul>
+  <h2>Frequently asked questions</h2>
+  <h3>What counts as an expense?</h3>
+  <p>Anything you pay each month: rent, bills, food, transport, insurance, subscriptions, debt minimums, and fun money. Irregular costs (like a yearly car insurance bill) can be divided by 12 and entered as a monthly line.</p>
+  <h3>What is a good savings rate?</h3>
+  <p>The 50/30/20 rule aims for 20%. Any positive rate is a start — even 5% beats 0%, and the rate matters more than the exact dollar amount when income changes.</p>
+  <h3>What if what's left is negative?</h3>
+  <p>That means planned spending is higher than income. Look at the largest lines first — usually rent, food, or transport — and check for subscriptions you no longer use.</p>
+  <h3>Should I include savings as an expense?</h3>
+  <p>You can, but this planner treats savings as "what's left" instead. If you prefer to pay yourself first, add a "Savings" expense line and the leftover will show what remains after that.</p>
+  <h3>Is my data saved anywhere?</h3>
+  <p>No. Everything runs in your browser on this page. Nothing you type is sent to a server or stored.</p>
+  <div class="note">Educational only, not financial advice. This planner does simple arithmetic with the numbers you enter.</div>
+</main>
+<footer>
+  <p><a href="index.html">&larr; Back to Budget 2027 Planner</a> — educational only, not financial advice.</p>
+</footer>
+<script src="tools.js"></script>
+<script>
+var defaults = [
+  { name: 'Rent / mortgage', amount: 1500 },
+  { name: 'Groceries', amount: 600 },
+  { name: 'Utilities', amount: 250 },
+  { name: 'Transport', amount: 200 },
+  { name: 'Subscriptions', amount: 50 },
+  { name: 'Eating out', amount: 200 },
+  { name: 'Other', amount: 400 }
+];
+var listEl = document.getElementById('expense-list');
+function addRow(name, amount) {
+  var row = document.createElement('div');
+  row.className = 'expense-row';
+  row.innerHTML = '<input type="text" placeholder="Expense name" value="' + (name || '') + '" aria-label="Expense name">' +
+    '<input type="number" min="0" step="1" value="' + (amount == null ? '' : amount) + '" placeholder="0" aria-label="Expense amount">' +
+    '<button type="button" aria-label="Remove expense">✕</button>';
+  row.querySelector('button').addEventListener('click', function () { row.remove(); });
+  listEl.appendChild(row);
+}
+defaults.forEach(function (d) { addRow(d.name, d.amount); });
+document.getElementById('add-expense-btn').addEventListener('click', function () { addRow('', ''); });
+document.getElementById('calc-btn').addEventListener('click', function () {
+  var income = parseFloat(document.getElementById('income').value) || 0;
+  var expenses = [];
+  listEl.querySelectorAll('.expense-row').forEach(function (row) {
+    var inputs = row.querySelectorAll('input');
+    var name = inputs[0].value.trim() || 'Expense';
+    var amount = parseFloat(inputs[1].value) || 0;
+    expenses.push({ name: name, amount: amount });
+  });
+  var r = BudgetTools.monthlyBudget(income, expenses);
+  document.getElementById('r-total').textContent = BudgetTools.money(r.totalExpenses);
+  document.getElementById('r-left').textContent = BudgetTools.money(r.remaining);
+  document.getElementById('r-rate').textContent = r.savingsRate + '%';
+  var table = document.getElementById('r-table');
+  table.querySelectorAll('tr:not(:first-child)').forEach(function (tr) { tr.remove(); });
+  r.expenses.forEach(function (e) {
+    var tr = document.createElement('tr');
+    var share = income > 0 ? (e.amount / income * 100).toFixed(1) + '%' : '—';
+    tr.innerHTML = '<td></td><td class="num"></td><td class="num"></td>';
+    tr.children[0].textContent = e.name;
+    tr.children[1].textContent = BudgetTools.money(e.amount);
+    tr.children[2].textContent = share;
+    table.appendChild(tr);
+  });
+  document.getElementById('r-note').textContent = r.remaining >= 0
+    ? 'You have ' + BudgetTools.money(r.remaining) + ' a month left over — ' + BudgetTools.money(r.remaining * 12) + ' over a year.'
+    : 'Your planned spending is ' + BudgetTools.money(-r.remaining) + ' a month more than your income. Try trimming the largest lines above.';
+  document.getElementById('result').classList.add('show');
+});
+</script>
+</body>
+</html>

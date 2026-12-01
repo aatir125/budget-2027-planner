@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>52-Week Savings Challenge Tracker — Save $1,378 in a Year</title>
+<meta name="description" content="Free 52-week savings challenge tracker: save $1 in week 1, $2 in week 2, up to $52 in week 52 — $1,378 in a year. Check off weeks, progress saves in your browser.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site">
+  <a href="index.html">Budget 2027 Planner</a>
+  <span>Free money-planning tools for 2027 — no sign-up needed</span>
+</header>
+<main>
+  <p class="back"><a href="index.html">&larr; All tools</a></p>
+  <h1>52-Week Savings Challenge</h1>
+  <p class="lead">Save $1 in week 1, $2 in week 2, all the way to $52 in week 52 — and finish the year with <strong>$1,378</strong>. Check off each week as you go; your progress is saved in your browser.</p>
+  <div class="card">
+    <label for="mode">Challenge type</label>
+    <select id="mode">
+      <option value="classic">Classic — week $1, $2, $3 … $52 (total $1,378)</option>
+      <option value="custom">Custom — same amount every week</option>
+    </select>
+    <div id="custom-wrap" style="display:none">
+      <label for="custom-amount">Amount each week $</label>
+      <input type="number" id="custom-amount" min="0" step="1" value="10" inputmode="decimal">
+    </div>
+    <button id="start-btn" type="button">Build my challenge</button>
+    <button class="secondary" id="reset-btn" type="button">Reset progress</button>
+  </div>
+  <div class="result" id="result">
+    <p>Saved so far: <span class="big" id="r-saved"></span></p>
+    <p>Weeks done: <strong id="r-done"></strong> of 52 &nbsp;•&nbsp; Target total: <strong id="r-total"></strong> &nbsp;•&nbsp; Still to save: <strong id="r-left"></strong></p>
+    <div class="bar"><div id="r-bar" style="width:0%"></div></div>
+    <div class="week-grid" id="week-grid"></div>
+  </div>
+  <h2>How it works</h2>
+  <p>In the classic challenge, the amount you save in week <em>n</em> is <strong>$n</strong>: $1 in week 1, $2 in week 2, $10 in week 10, $52 in week 52.</p>
+  <p>The total is the sum of 1 through 52: 52 × 53 ÷ 2 = <strong>$1,378</strong>. The custom version saves the same amount every week instead — for example $10 a week gives $520 in a year (52 × $10).</p>
+  <p>Your checkmarks are stored in your browser's localStorage on this device only. Nothing is sent anywhere, and clearing your browser data clears the tracker.</p>
+  <h2>Worked example</h2>
+  <p>After 10 weeks of the classic challenge you have saved $1 + $2 + … + $10 = <strong>$55</strong>. After 26 weeks (halfway) you have saved $351. The second half is where most of the money lands — weeks 27 to 52 add $1,027.</p>
+  <p>If the rising amounts feel hard near the end, run the challenge in reverse: save $52 in week 1 and $1 in week 52. The total is still $1,378.</p>
+  <h2>Frequently asked questions</h2>
+  <h3>Do I have to start on January 1st?</h3>
+  <p>No. Start any week — the challenge is 52 weeks long from whenever you begin. January is popular because it lines up with New Year resolutions.</p>
+  <h3>What if I miss a week?</h3>
+  <p>Just save that week's amount the next week, or double up later. The tracker only counts what you check off — there is no penalty, and the total stays $1,378 either way.</p>
+  <h3>Can I do the challenge in reverse?</h3>
+  <p>Yes. Saving $52 first and $1 last gives the same $1,378 total and feels easier at the end, when holiday spending usually peaks.</p>
+  <h3>Is my progress saved?</h3>
+  <p>Yes, in your browser on this device (localStorage). It is not synced to other devices and it is not sent to any server.</p>
+  <h3>What if $1,378 is too much — or too little?</h3>
+  <p>Use the custom version: pick any weekly amount. $5 a week gives $260, $25 a week gives $1,300, $50 a week gives $2,600.</p>
+  <div class="note">Educational only, not financial advice. This tracker does simple arithmetic with the numbers you enter.</div>
+</main>
+<footer>
+  <p><a href="index.html">&larr; Back to Budget 2027 Planner</a> — educational only, not financial advice.</p>
+</footer>
+<script src="tools.js"></script>
+<script>
+var KEY = 'budget2027-52week';
+var amounts = [];
+var checked = [];
+
+function load() {
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (saved && saved.amounts && saved.amounts.length === 52) { amounts = saved.amounts; checked = saved.checked || new Array(52).fill(false); return true; }
+  } catch (e) {}
+  return false;
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify({ amounts: amounts, checked: checked })); } catch (e) {}
+}
+function render() {
+  var grid = document.getElementById('week-grid');
+  grid.innerHTML = '';
+  var saved = 0;
+  amounts.forEach(function (amt, i) {
+    if (checked[i]) { saved += amt; }
+    var label = document.createElement('label');
+    if (checked[i]) { label.className = 'done'; }
+    label.innerHTML = '<span>Week ' + (i + 1) + ' — $' + amt + '</span><input type="checkbox"' + (checked[i] ? ' checked' : '') + ' aria-label="Week ' + (i + 1) + '">';
+    label.querySelector('input').addEventListener('change', function (e) {
+      checked[i] = e.target.checked;
+      label.className = checked[i] ? 'done' : '';
+      save(); updateSummary();
+    });
+    grid.appendChild(label);
+  });
+  updateSummary();
+}
+function updateSummary() {
+  var total = amounts.reduce(function (s, a) { return s + a; }, 0);
+  var saved = amounts.reduce(function (s, a, i) { return s + (checked[i] ? a : 0); }, 0);
+  var done = checked.filter(Boolean).length;
+  document.getElementById('r-saved').textContent = BudgetTools.money(saved);
+  document.getElementById('r-done').textContent = done;
+  document.getElementById('r-total').textContent = BudgetTools.money(total);
+  document.getElementById('r-left').textContent = BudgetTools.money(total - saved);
+  document.getElementById('r-bar').style.width = (total > 0 ? (saved / total * 100) : 0) + '%';
+  document.getElementById('result').classList.add('show');
+}
+document.getElementById('mode').addEventListener('change', function (e) {
+  document.getElementById('custom-wrap').style.display = e.target.value === 'custom' ? 'block' : 'none';
+});
+document.getElementById('start-btn').addEventListener('click', function () {
+  var mode = document.getElementById('mode').value;
+  if (mode === 'classic') { amounts = BudgetTools.fiftyTwoWeekClassic().weeks; }
+  else { amounts = BudgetTools.fiftyTwoWeekCustom(parseFloat(document.getElementById('custom-amount').value) || 0).weeks; }
+  checked = new Array(52).fill(false);
+  save(); render();
+});
+document.getElementById('reset-btn').addEventListener('click', function () {
+  checked = new Array(52).fill(false);
+  save(); render();
+});
+if (load()) { render(); }
+else { amounts = BudgetTools.fiftyTwoWeekClassic().weeks; checked = new Array(52).fill(false); render(); }
+</script>
+</body>
+</html>

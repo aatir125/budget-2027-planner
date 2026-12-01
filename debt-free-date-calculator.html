@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Debt-Free Date Calculator — Snowball Method</title>
+<meta name="description" content="Free debt-free date calculator using the snowball method: enter your debts (balance, APR, minimum payment) and an extra monthly payment to see your payoff order, total interest, and debt-free date.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site">
+  <a href="index.html">Budget 2027 Planner</a>
+  <span>Free money-planning tools for 2027 — no sign-up needed</span>
+</header>
+<main>
+  <p class="back"><a href="index.html">&larr; All tools</a></p>
+  <h1>Debt-Free Date Calculator</h1>
+  <p class="lead">List your debts, add an extra monthly payment, and see your snowball payoff order, total interest, and the date you become debt-free.</p>
+  <div class="card">
+    <label>Your debts (smallest balance gets paid off first)</label>
+    <div id="debt-list"></div>
+    <button class="secondary" id="add-debt-btn" type="button">+ Add debt</button>
+    <label for="extra">Extra payment per month $</label>
+    <input type="number" id="extra" min="0" step="1" value="100" inputmode="decimal">
+    <p class="hint">Money above all your minimum payments, aimed at the smallest debt first.</p>
+    <label for="start">Start date</label>
+    <input type="date" id="start" value="2026-12-01">
+    <button id="calc-btn" type="button">Calculate my debt-free date</button>
+  </div>
+  <div class="result" id="result">
+    <p>Debt-free date: <span class="big" id="r-date"></span></p>
+    <p>That's <strong id="r-months"></strong> from your start date.</p>
+    <table>
+      <tr><th>Payoff order</th><th class="num">Balance</th><th class="num">APR</th><th class="num">Minimum</th></tr>
+      <tbody id="r-order"></tbody>
+    </table>
+    <p>Total debt: <strong id="r-total"></strong> &nbsp;•&nbsp; Total interest paid: <strong id="r-interest"></strong> &nbsp;•&nbsp; Total paid: <strong id="r-paid"></strong></p>
+    <p id="r-note"></p>
+  </div>
+  <h2>How it works — the snowball method</h2>
+  <p>The snowball method pays debts in order of <strong>smallest balance first</strong>, regardless of interest rate:</p>
+  <ol>
+    <li>Pay the minimum on every debt, every month.</li>
+    <li>Put all extra money toward the smallest balance.</li>
+    <li>When that debt is gone, roll its minimum payment (plus the extra) onto the next-smallest debt.</li>
+    <li>Repeat until every debt is paid off.</li>
+  </ol>
+  <p>Each month, interest is added to each open balance at its APR ÷ 12, then payments are applied. The calculator simulates this month by month — up to 100 years — and reports the month the last balance hits zero.</p>
+  <h2>Worked example</h2>
+  <p>Two cards, both 0% APR for simplicity: a $500 card with a $50 minimum and a $1,000 card with a $50 minimum, plus $100 extra a month.</p>
+  <ul>
+    <li>Payoff order: the $500 card first, then the $1,000 card.</li>
+    <li>The $500 card is paid off in 4 months ($50 minimum + $100 extra = $150 a month).</li>
+    <li>Then $200 a month goes to the $1,000 card ($50 + $50 freed minimum + $100 extra), which clears in 4 more months.</li>
+    <li>Debt-free in <strong>8 months</strong>, with <strong>$0 interest</strong> at 0% APR.</li>
+    <li>Without the extra $100, the same debts take 15 months — the extra payment saves 7 months.</li>
+  </ul>
+  <h2>Frequently asked questions</h2>
+  <h3>What is the difference between snowball and avalanche?</h3>
+  <p>Snowball attacks the smallest balance first; avalanche attacks the highest APR first. Avalanche usually costs less interest, but snowball gives quick wins that help people stick with the plan. This calculator uses snowball only.</p>
+  <h3>Why does the APR matter?</h3>
+  <p>Interest is added to each balance every month at APR ÷ 12. A 24% APR card adds about 2% of its balance in interest each month, which is why high-APR debts take longer than the minimum payments alone suggest.</p>
+  <h3>What if my minimum payment does not cover the interest?</h3>
+  <p>Then the balance grows instead of shrinking, and the calculator will show a very long payoff time. Paying more than the monthly interest is the minimum needed to make progress.</p>
+  <h3>Should I include my mortgage or student loan?</h3>
+  <p>You can, but snowball plans are usually for revolving and smaller debts — credit cards, personal loans, store cards. Large instalment debts have their own schedules; including them is fine, it just makes the timeline longer.</p>
+  <h3>Is this a promise of when I will be debt-free?</h3>
+  <p>No — it is a simulation based on the numbers you enter, assuming payments never change and no new debt is added. Real life varies; the date moves if any input changes.</p>
+  <div class="note">Educational only, not financial advice. This calculator simulates a payoff plan with the numbers you enter; it does not recommend which debts to pay first.</div>
+</main>
+<footer>
+  <p><a href="index.html">&larr; Back to Budget 2027 Planner</a> — educational only, not financial advice.</p>
+</footer>
+<script src="tools.js"></script>
+<script>
+var listEl = document.getElementById('debt-list');
+function addRow(name, balance, apr, min) {
+  var row = document.createElement('div');
+  row.className = 'debt-row';
+  row.innerHTML = '<input type="text" placeholder="Debt name" value="' + (name || '') + '" aria-label="Debt name">' +
+    '<input type="number" min="0" step="1" placeholder="Balance $" value="' + (balance == null ? '' : balance) + '" aria-label="Balance">' +
+    '<input type="number" min="0" step="0.1" placeholder="APR %" value="' + (apr == null ? '' : apr) + '" aria-label="APR">' +
+    '<input type="number" min="0" step="1" placeholder="Min $" value="' + (min == null ? '' : min) + '" aria-label="Minimum payment">' +
+    '<button type="button" aria-label="Remove debt">✕</button>';
+  row.querySelector('button').addEventListener('click', function () { row.remove(); });
+  listEl.appendChild(row);
+}
+addRow('Store card', 500, 0, 50);
+addRow('Credit card', 1000, 0, 50);
+document.getElementById('add-debt-btn').addEventListener('click', function () { addRow('', '', '', ''); });
+document.getElementById('calc-btn').addEventListener('click', function () {
+  var debts = [];
+  listEl.querySelectorAll('.debt-row').forEach(function (row) {
+    var inputs = row.querySelectorAll('input');
+    debts.push({
+      name: inputs[0].value.trim() || 'Debt',
+      balance: parseFloat(inputs[1].value) || 0,
+      apr: parseFloat(inputs[2].value) || 0,
+      min: parseFloat(inputs[3].value) || 0
+    });
+  });
+  var extra = parseFloat(document.getElementById('extra').value) || 0;
+  var start = document.getElementById('start').value || '2026-12-01';
+  var r = BudgetTools.snowballPayoff(debts, extra, start);
+  var date = new Date(r.debtFreeDate + 'T00:00:00');
+  document.getElementById('r-date').textContent = date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  document.getElementById('r-months').textContent = r.months + (r.months === 1 ? ' month' : ' months');
+  document.getElementById('r-total').textContent = BudgetTools.money(r.totalDebt);
+  document.getElementById('r-interest').textContent = BudgetTools.money(r.totalInterest);
+  document.getElementById('r-paid').textContent = BudgetTools.money(r.totalPaid);
+  var tbody = document.getElementById('r-order');
+  tbody.innerHTML = '';
+  var sorted = debts.filter(function (d) { return d.balance > 0; }).sort(function (a, b) { return a.balance - b.balance; });
+  sorted.forEach(function (d, i) {
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td></td><td class="num"></td><td class="num"></td><td class="num"></td>';
+    tr.children[0].textContent = (i + 1) + '. ' + d.name;
+    tr.children[1].textContent = BudgetTools.money(d.balance);
+    tr.children[2].textContent = d.apr + '%';
+    tr.children[3].textContent = BudgetTools.money(d.min);
+    tbody.appendChild(tr);
+  });
+  document.getElementById('r-note').textContent = 'Payoff order: ' + r.order.join(' → ') + '.';
+  document.getElementById('result').classList.add('show');
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Savings Goal Calculator — Monthly Amount to Reach Your Goal</title>
+<meta name="description" content="Free savings goal calculator: enter your goal, what you have saved, and your target date to see how much to save each month — with an optional compound-interest calculation.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site">
+  <a href="index.html">Budget 2027 Planner</a>
+  <span>Free money-planning tools for 2027 — no sign-up needed</span>
+</header>
+<main>
+  <p class="back"><a href="index.html">&larr; All tools</a></p>
+  <h1>Savings Goal Calculator</h1>
+  <p class="lead">Pick a goal and a date. See exactly how much to save each month to get there — with or without interest.</p>
+  <div class="card">
+    <label for="goal">Goal amount $</label>
+    <input type="number" id="goal" min="0" step="1" value="1200" inputmode="decimal">
+    <label for="current">Already saved $</label>
+    <input type="number" id="current" min="0" step="1" value="0" inputmode="decimal">
+    <label for="date">Target date</label>
+    <input type="date" id="date" value="2027-12-01">
+    <p class="hint">Defaults to 1 December 2027 — 12 months from 1 December 2026.</p>
+    <label for="rate">Annual interest rate % (optional — enter 0 to ignore interest)</label>
+    <input type="number" id="rate" min="0" step="0.1" value="0" inputmode="decimal">
+    <p class="hint">A high-yield savings account rate, for example. Interest is compounded monthly in this calculation.</p>
+    <button id="calc-btn" type="button">Calculate my monthly saving</button>
+  </div>
+  <div class="result" id="result">
+    <p>Save each month: <span class="big" id="r-monthly"></span></p>
+    <p id="r-detail"></p>
+    <p id="r-interest-note"></p>
+  </div>
+  <h2>How it works</h2>
+  <p>Without interest, the formula is simple division:</p>
+  <p><strong>Monthly saving = (goal − already saved) ÷ months until the target date.</strong></p>
+  <p>With interest, the calculator uses the future-value-of-an-annuity formula: each monthly deposit earns compound interest at the annual rate ÷ 12, so the monthly deposit needed is a little lower. The formula is: monthly deposit = (goal − current savings grown with interest) × r ÷ ((1 + r)<sup>months</sup> − 1), where r is the monthly rate.</p>
+  <h2>Worked example</h2>
+  <p>Goal <strong>$1,200</strong> in <strong>12 months</strong>, starting from $0, with no interest:</p>
+  <ul>
+    <li>Monthly saving: $1,200 ÷ 12 = <strong>$100 a month</strong>.</li>
+    <li>With a 12% annual rate (1% a month, compounded monthly), the deposit falls to about <strong>$94.62 a month</strong> — interest covers the other $5.38 a month.</li>
+  </ul>
+  <p>Another example: a $5,000 goal with $1,000 already saved and 10 months to go needs ($5,000 − $1,000) ÷ 10 = <strong>$400 a month</strong>.</p>
+  <h2>Frequently asked questions</h2>
+  <h3>How are the months counted?</h3>
+  <p>Whole calendar months from today to your target date. A target of 1 December 2027 from 1 December 2026 is 12 months.</p>
+  <h3>What interest rate should I enter?</h3>
+  <p>Only enter a rate if your savings actually earn interest, and use the rate your account pays. Entering 0 gives the simple division answer, which is the safe number to plan around.</p>
+  <h3>What if the monthly amount is too high?</h3>
+  <p>Move the target date later, lower the goal, or start with what you have saved already — the calculator shows the exact trade-off between time and monthly amount.</p>
+  <h3>Does this include taxes on interest?</h3>
+  <p>No. Interest earned in a savings account is generally taxable income in the US, but this calculator ignores tax — the amounts are small for most short-term goals.</p>
+  <h3>Can I use this for a house deposit or a holiday?</h3>
+  <p>Yes — any goal with a dollar amount and a date works the same way: holiday fund, car deposit, house deposit, or a new laptop.</p>
+  <div class="note">Educational only, not financial advice. This calculator does simple arithmetic with the numbers you enter.</div>
+</main>
+<footer>
+  <p><a href="index.html">&larr; Back to Budget 2027 Planner</a> — educational only, not financial advice.</p>
+</footer>
+<script src="tools.js"></script>
+<script>
+document.getElementById('calc-btn').addEventListener('click', function () {
+  var goal = parseFloat(document.getElementById('goal').value) || 0;
+  var current = parseFloat(document.getElementById('current').value) || 0;
+  var target = document.getElementById('date').value;
+  var rate = parseFloat(document.getElementById('rate').value) || 0;
+  var months = BudgetTools.monthsUntil(target, new Date().toISOString().slice(0, 10));
+  var simple = BudgetTools.savingsGoalMonthly(goal, current, months);
+  var withInterest = BudgetTools.savingsGoalMonthlyWithInterest(goal, current, months, rate);
+  document.getElementById('r-monthly').textContent = BudgetTools.money(withInterest);
+  document.getElementById('r-detail').textContent = 'That is ' + months + (months === 1 ? ' month' : ' months') + ' of saving to reach ' + BudgetTools.money(goal) +
+    ' (you have ' + BudgetTools.money(current) + ' saved already, so ' + BudgetTools.money(Math.max(0, goal - current)) + ' still to save).';
+  document.getElementById('r-interest-note').textContent = rate > 0
+    ? 'Without interest you would need ' + BudgetTools.money(simple) + ' a month. At ' + rate + '% a year, interest covers about ' + BudgetTools.money(simple - withInterest) + ' a month.'
+    : 'Enter an interest rate above to see how compound interest lowers the monthly amount.';
+  document.getElementById('result').classList.add('show');
+});
+</script>
+</body>
+</html>

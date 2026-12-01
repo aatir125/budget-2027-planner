@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>50/30/20 Budget Calculator — Split Your Take-Home Pay</title>
+<meta name="description" content="Free 50/30/20 budget calculator: enter your monthly take-home pay and see exactly how much goes to needs (50%), wants (30%), and savings (20%).">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site">
+  <a href="index.html">Budget 2027 Planner</a>
+  <span>Free money-planning tools for 2027 — no sign-up needed</span>
+</header>
+<main>
+  <p class="back"><a href="index.html">&larr; All tools</a></p>
+  <h1>50/30/20 Budget Calculator</h1>
+  <p class="lead">Split your monthly take-home pay into needs, wants, and savings — the 50/30/20 rule, in dollars.</p>
+  <div class="card">
+    <label for="pay">Monthly take-home pay (after tax) $</label>
+    <input type="number" id="pay" min="0" step="1" value="4000" inputmode="decimal">
+    <p class="hint">Use the amount that actually lands in your bank account each month, not your salary before tax.</p>
+    <button id="calc-btn" type="button">Calculate my split</button>
+  </div>
+  <div class="result" id="result">
+    <p>From <strong id="r-pay"></strong> take-home pay:</p>
+    <table>
+      <tr><th>Bucket</th><th>Share</th><th class="num">Amount</th></tr>
+      <tr><td>🏠 Needs — rent, bills, groceries, transport</td><td>50%</td><td class="num" id="r-needs"></td></tr>
+      <tr><td>🎉 Wants — eating out, streaming, hobbies</td><td>30%</td><td class="num" id="r-wants"></td></tr>
+      <tr><td>💰 Savings &amp; extra debt payoff</td><td>20%</td><td class="num" id="r-savings"></td></tr>
+    </table>
+    <div class="bar"><div id="r-bar" style="width:100%"></div></div>
+    <p id="r-note"></p>
+  </div>
+  <h2>How it works</h2>
+  <p>The 50/30/20 rule divides your <strong>take-home pay</strong> (after taxes and payroll deductions) into three buckets:</p>
+  <ul>
+    <li><strong>Needs — 50%:</strong> rent or mortgage, utilities, groceries, transport, insurance, minimum debt payments.</li>
+    <li><strong>Wants — 30%:</strong> eating out, streaming subscriptions, holidays, hobbies, new clothes beyond the basics.</li>
+    <li><strong>Savings — 20%:</strong> emergency fund, retirement, extra debt payments above the minimum.</li>
+  </ul>
+  <p>The formulas are simple: Needs = pay × 0.50, Wants = pay × 0.30, Savings = pay × 0.20.</p>
+  <h2>Worked example</h2>
+  <p>Take-home pay of <strong>$4,000 a month</strong>:</p>
+  <ul>
+    <li>Needs: $4,000 × 50% = <strong>$2,000</strong></li>
+    <li>Wants: $4,000 × 30% = <strong>$1,200</strong></li>
+    <li>Savings: $4,000 × 20% = <strong>$800</strong></li>
+  </ul>
+  <p>Over a year, that is $9,600 saved. If your rent alone eats more than 50%, the rule still works as a target — the point is to see the gap, not to hit the numbers perfectly on day one.</p>
+  <h2>Frequently asked questions</h2>
+  <h3>Should I use gross pay or take-home pay?</h3>
+  <p>Take-home pay — the amount after tax. Using gross pay would overstate what you have to spend.</p>
+  <h3>What if my needs are more than 50%?</h3>
+  <p>That is common in high-rent cities. Treat 50/30/20 as a direction, not a pass/fail test: trim wants first, then look at the biggest need (usually housing) over time.</p>
+  <h3>Do minimum debt payments count as needs or savings?</h3>
+  <p>Minimum payments are needs — they are bills you must pay. Extra payments above the minimum count as savings (the 20% bucket).</p>
+  <h3>Is the 50/30/20 rule the same as the 50/30/20 budget?</h3>
+  <p>Yes — same rule, same three buckets. It is popular because it is a guideline, not a line-by-line budget, so it takes minutes to set up.</p>
+  <h3>Can I change the percentages?</h3>
+  <p>The rule is fixed at 50/30/20, but your life is not. If you are saving for a house deposit, a 40/20/40 split for a while is a reasonable variation — the calculator above shows the standard split.</p>
+  <div class="note">Educational only, not financial advice. This calculator does simple arithmetic with the numbers you enter.</div>
+</main>
+<footer>
+  <p><a href="index.html">&larr; Back to Budget 2027 Planner</a> — educational only, not financial advice.</p>
+</footer>
+<script src="tools.js"></script>
+<script>
+document.getElementById('calc-btn').addEventListener('click', function () {
+  var pay = parseFloat(document.getElementById('pay').value) || 0;
+  var r = BudgetTools.split503020(pay);
+  document.getElementById('r-pay').textContent = BudgetTools.money(pay);
+  document.getElementById('r-needs').textContent = BudgetTools.money(r.needs);
+  document.getElementById('r-wants').textContent = BudgetTools.money(r.wants);
+  document.getElementById('r-savings').textContent = BudgetTools.money(r.savings);
+  document.getElementById('r-note').textContent = 'Saving ' + BudgetTools.money(r.savings) + ' a month adds up to ' + BudgetTools.money(r.savings * 12) + ' over a year.';
+  document.getElementById('result').classList.add('show');
+});
+</script>
+</body>
+</html>

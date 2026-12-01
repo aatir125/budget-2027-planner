@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emergency Fund Calculator — 3 to 6 Months of Expenses</title>
+<meta name="description" content="Free emergency fund calculator: enter your monthly essential expenses and see your $1,000 starter target and your 3-month and 6-month targets, plus how long it takes to reach them.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site">
+  <a href="index.html">Budget 2027 Planner</a>
+  <span>Free money-planning tools for 2027 — no sign-up needed</span>
+</header>
+<main>
+  <p class="back"><a href="index.html">&larr; All tools</a></p>
+  <h1>Emergency Fund Calculator</h1>
+  <p class="lead">How big should your emergency fund be? Start with your essential monthly expenses — then see your starter, 3-month, and 6-month targets.</p>
+  <div class="card">
+    <label for="essentials">Monthly essential expenses $</label>
+    <input type="number" id="essentials" min="0" step="1" value="2500" inputmode="decimal">
+    <p class="hint">Rent, utilities, groceries, transport, insurance, and minimum debt payments — the bills you must pay even if income stops. Leave out eating out, streaming, and holidays.</p>
+    <label for="saving">How much can you save per month? $</label>
+    <input type="number" id="saving" min="0" step="1" value="500" inputmode="decimal">
+    <button id="calc-btn" type="button">Calculate my targets</button>
+  </div>
+  <div class="result" id="result">
+    <table>
+      <tr><th>Target</th><th class="num">Amount</th><th class="num">Months to reach it</th></tr>
+      <tr><td>Starter fund</td><td class="num" id="r-starter"></td><td class="num" id="r-starter-mo"></td></tr>
+      <tr><td>3 months of essentials</td><td class="num" id="r-3mo"></td><td class="num" id="r-3mo-mo"></td></tr>
+      <tr><td>6 months of essentials</td><td class="num" id="r-6mo"></td><td class="num" id="r-6mo-mo"></td></tr>
+    </table>
+    <p id="r-note"></p>
+  </div>
+  <h2>How it works</h2>
+  <p>An emergency fund is measured in <strong>months of essential expenses</strong>, not in a fixed dollar amount, because costs differ so much between households:</p>
+  <ul>
+    <li><strong>Starter fund: $1,000</strong> — a first cushion for small surprises like a car repair.</li>
+    <li><strong>3-month fund:</strong> monthly essentials × 3.</li>
+    <li><strong>6-month fund:</strong> monthly essentials × 6.</li>
+    <li><strong>Months to reach a target:</strong> target ÷ monthly saving, rounded up to a whole month.</li>
+  </ul>
+  <h2>Worked example</h2>
+  <p>Monthly essentials of <strong>$2,500</strong>, saving <strong>$500 a month</strong>:</p>
+  <ul>
+    <li>Starter fund: <strong>$1,000</strong> — 2 months ($1,000 ÷ $500).</li>
+    <li>3-month fund: $2,500 × 3 = <strong>$7,500</strong> — 15 months ($7,500 ÷ $500).</li>
+    <li>6-month fund: $2,500 × 6 = <strong>$15,000</strong> — 30 months ($15,000 ÷ $500).</li>
+  </ul>
+  <h2>Frequently asked questions</h2>
+  <h3>Is 3 months or 6 months the right target?</h3>
+  <p>Three months is a common minimum; six months is the usual recommendation for a single-income household or freelance work. Build the starter fund first, then 3 months, then 6.</p>
+  <h3>What counts as an essential expense?</h3>
+  <p>Rent or mortgage, utilities, groceries, transport to work, insurance, and minimum debt payments. Discretionary spending — restaurants, subscriptions, holidays — does not count.</p>
+  <h3>Where should I keep the money?</h3>
+  <p>The point of the fund is that it is there when you need it, so it is usually kept in an easily accessible savings account rather than invested. This calculator only does the arithmetic — it does not recommend accounts.</p>
+  <h3>What if I can only save a small amount?</h3>
+  <p>Small still counts: $100 a month reaches the $1,000 starter fund in 10 months. The months-to-reach column above shows exactly how long each target takes at your saving rate.</p>
+  <h3>Should I pay off debt or build the fund first?</h3>
+  <p>A common approach is the starter fund first, then focus on high-interest debt, then build to 3–6 months. This calculator shows the numbers; the order is a personal decision.</p>
+  <div class="note">Educational only, not financial advice. This calculator does simple arithmetic with the numbers you enter.</div>
+</main>
+<footer>
+  <p><a href="index.html">&larr; Back to Budget 2027 Planner</a> — educational only, not financial advice.</p>
+</footer>
+<script src="tools.js"></script>
+<script>
+function monthsLabel(n) {
+  if (!isFinite(n)) return '—';
+  return n + (n === 1 ? ' month' : ' months');
+}
+document.getElementById('calc-btn').addEventListener('click', function () {
+  var ess = parseFloat(document.getElementById('essentials').value) || 0;
+  var saving = parseFloat(document.getElementById('saving').value) || 0;
+  var r = BudgetTools.emergencyFund(ess);
+  document.getElementById('r-starter').textContent = BudgetTools.money(r.starter);
+  document.getElementById('r-3mo').textContent = BudgetTools.money(r.threeMonth);
+  document.getElementById('r-6mo').textContent = BudgetTools.money(r.sixMonth);
+  document.getElementById('r-starter-mo').textContent = monthsLabel(BudgetTools.monthsToReachGoal(r.starter, saving));
+  document.getElementById('r-3mo-mo').textContent = monthsLabel(BudgetTools.monthsToReachGoal(r.threeMonth, saving));
+  document.getElementById('r-6mo-mo').textContent = monthsLabel(BudgetTools.monthsToReachGoal(r.sixMonth, saving));
+  document.getElementById('r-note').textContent = saving > 0
+    ? 'At ' + BudgetTools.money(saving) + ' a month, your 3-month fund of ' + BudgetTools.money(r.threeMonth) + ' takes ' + BudgetTools.monthsToReachGoal(r.threeMonth, saving) + ' months.'
+    : 'Enter a monthly saving amount above to see how many months each target takes.';
+  document.getElementById('result').classList.add('show');
+});
+</script>
+</body>
+</html>
